@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+      - name: backend
+        image: rasikhuzzaman/three-tier-backend:v1
+        ports:
+        - containerPort: 3500
+        env:
+        - name: PORT
+          value: "3500"
+        - name: USE_DB_AUTH
+          value: "true"
+        - name: MONGO_CONN_STR
+          valueFrom:
+            secretKeyRef:
+              name: mongo-secret
+              key: MONGO_CONN_STR
+        - name: MONGO_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: mongo-secret
+              key: MONGO_USERNAME
+        - name: MONGO_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mongo-secret
+              key: MONGO_PASSWORD
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: backend
+  ports:
+    - port: 3500
+      targetPort: 3500
